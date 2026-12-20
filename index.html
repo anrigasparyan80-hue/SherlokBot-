@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SherlokBot — Telegram Mini App</title>
+<meta name="claude:search" content="A Telegram mini-app storefront prototype in Liquid Glass style with Catalog, Purchases and Profile tabs, a balance top-up sheet, and RU/EN and RUB/USD switches. Resembles a digital goods shop or wallet app.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#000;--bg2:#000;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.16);--edge:rgba(255,255,255,.28);--tx:#f4f8ff;--mut:rgba(235,242,255,.62);--ac:#4db2ff;--ac2:#2f6bff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg1:#dfeaff;--bg2:#9cc4ff;--glass:rgba(255,255,255,.45);--glass2:rgba(255,255,255,.7);--edge:rgba(255,255,255,.9);--tx:#0b1a38;--mut:rgba(11,26,56,.6)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;font-family:"Manrope","Segoe UI",system-ui,sans-serif;color:var(--tx);background:var(--bg1);overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(70% 30% at 50% 0,rgba(47,107,255,.2) 0,transparent 70%),var(--bg1)}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,10,40,.25)}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}.chips button.on{background:var(--glass2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.seg{display:flex;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--mut);font:600 13px inherit;font-family:inherit;padding:7px 11px;border-radius:999px;cursor:pointer;transition:.25s cubic-bezier(.3,1.4,.5,1)}
+.seg button.on{background:var(--glass2);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+main{flex:1;overflow-y:auto;padding:6px 16px 120px}
+.hero{border-radius:28px;padding:22px;min-height:170px;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(77,178,255,.3),rgba(47,107,255,.1) 60%,rgba(255,255,255,.04))}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);transform:translateX(-100%);animation:shine 5s ease-in-out infinite}
+@keyframes shine{50%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.hero::after{animation:none}}
+.hero .big{font-size:34px;font-weight:800;margin:26px 0 4px}
+.hero small{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background .2s}
+.row:active{background:var(--glass2)}
+.list{border-radius:24px;overflow:hidden;margin-top:14px}
+.list .row+.row{border-top:1px solid var(--edge)}
+.ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--glass2);flex:none}
+.grow{flex:1;min-width:0}.grow b{display:block;font-size:16px}.grow span{font-size:13px;color:var(--mut)}
+.pr{font-weight:700;white-space:nowrap}
+.btn{width:100%;border:0;border-radius:999px;padding:16px;font:700 16px inherit;font-family:inherit;color:#fff;cursor:pointer;margin-top:14px;background:linear-gradient(180deg,var(--ac),var(--ac2));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px rgba(47,107,255,.45);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.btn:active{transform:scale(.97)}.btn.sec{background:var(--glass2);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+input{width:100%;border-radius:999px;padding:15px 18px;font:600 17px inherit;font-family:inherit;color:var(--tx);outline:none;margin-top:14px}
+input::placeholder{color:var(--mut)}input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;z-index:5;width:min(92%,420px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:600 12px inherit;font-family:inherit;padding:9px 0;border-radius:999px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.3s cubic-bezier(.3,1.4,.5,1)}
+nav button span{font-size:20px}nav button.on{color:var(--tx)}nav{touch-action:none;user-select:none;-webkit-user-select:none}nav button{position:relative;z-index:1}nav button em{font-style:normal}.pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:999px;background:var(--glass2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px rgba(0,10,40,.25);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}main{touch-action:pan-y}@keyframes inr{from{transform:translateX(40px);opacity:0}}@keyframes inl{from{transform:translateX(-40px);opacity:0}}
+.sheet{position:fixed;inset:0;z-index:10;display:none;align-items:flex-end;justify-content:center;background:rgba(0,5,20,.45)}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:560px;border-radius:32px 32px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:up .35s cubic-bezier(.2,1.2,.4,1);background:var(--glass2)}
+@keyframes up{from{transform:translateY(60%);opacity:0}}
+.amt{border-radius:24px;padding:16px 20px;margin-top:10px}
+.amt .v{font-size:44px;font-weight:800;letter-spacing:-.03em;width:100%;background:none;border:0;padding:0;margin:0;border-radius:0}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.chips button{border:1px solid var(--edge);background:var(--glass);color:var(--tx);font:700 15px inherit;font-family:inherit;padding:11px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.kv{display:flex;justify-content:space-between;padding:13px 16px;font-size:15px}.kv span{color:var(--mut)}.kv+.kv{border-top:1px solid var(--edge)}
+.pay{border-radius:20px;margin-top:10px}.pay .row.sel .chk{opacity:1}.chk{opacity:0;width:24px;height:24px;border-radius:50%;background:var(--tx);color:var(--bg1);display:grid;place-items:center;font-size:13px}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-120px);padding:12px 20px;border-radius:999px;z-index:20;transition:transform .4s cubic-bezier(.2,1.4,.4,1);font-weight:600}
+.toast.on{transform:translateX(-50%) translateY(0)}
+h2{font-size:20px;margin:22px 4px 0}.empty{text-align:center;color:var(--mut);padding:40px 10px}
+#intro{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-content:center;justify-items:center;gap:10px;transition:opacity .7s ease,visibility .7s}#intro.off{opacity:0;visibility:hidden;pointer-events:none}
+.gw{position:relative;display:grid;place-items:center;width:140px;height:140px}.gem{font-size:72px;animation:pop 1.1s cubic-bezier(.2,1.4,.4,1) both,glow 2s 1.1s ease-in-out infinite}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(77,178,255,.7);animation:ring 1.8s ease-out infinite}.ring.r2{animation-delay:.6s}
+.brand{font-size:28px;font-weight:800;letter-spacing:.02em;animation:rise .8s .4s both}
+@keyframes pop{from{transform:scale(.2) rotate(-40deg);opacity:0}}@keyframes glow{50%{filter:drop-shadow(0 0 22px rgba(77,178,255,.9))}}@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}@keyframes rise{from{transform:translateY(18px);opacity:0}}
+body.boot header{animation:rise .6s both}body.boot main>*{animation:rise .7s both}body.boot main>*:nth-child(2){animation-delay:.12s}body.boot main>*:nth-child(3){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.gem,.ring,.brand,body.boot header,body.boot main>*{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="intro"><div class="gw"><i class="ring"></i><i class="ring r2"></i><div class="gem">💎</div></div><div class="brand">SherlokBot</div></div>
+<div id="app">
+ <header><h1 id="ttl"></h1>
+  <div style="display:flex;gap:8px"><div class="seg glass" id="mu"><button style="opacity:.5">🎵</button></div><div class="seg glass" id="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></div><div class="seg glass" id="cur"><button data-c="usd">$</button><button data-c="rub">₽</button></div></div></header>
+ <main id="main"></main>
+</div>
+<nav class="glass" id="nav"><i class="pill" id="pill"></i><button data-t="catalog"><span>🔍</span><em></em></button><button data-t="purchases"><span>🕘</span><em></em></button><button data-t="profile"><span>👛</span><em></em></button></nav>
+
+<div class="sheet" id="sheet"><div class="panel glass" id="panel"></div></div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+var RATE=83.5;
+var T={
+ru:{tagline:"Telegram, подписки, подарочные карты",tag2:"Выдача сразу после оплаты",stock:"В наличии",pcs:"шт",price:"Цена",guar:"Гарантия 3 дня",miss:"Не хватает",missTxt:"Не хватает средств. Пополните баланс и вернитесь к покупке.",c_tg:"Telegram",c_subs:"Подписки",c_cards:"Карты",catalog:"Каталог",purchases:"Покупки",profile:"Профиль",balance:"Баланс",topup:"Пополнить",items:"Товары",activate:"Активация кошелька",activateSub:"Введите @username получателя",username:"username",buyFor:"Купить за",noBuy:"Пока нет покупок",noBuySub:"Выберите товар в каталоге",howMuch:"Сколько зачислить",credited:"Зачислится на баланс",fee:"Комиссия",noFee:"без комиссии",toPay:"К оплате",method:"Способ оплаты",stars:"Звёзды Telegram",starsSub:"Оплата звёздами внутри Telegram",ext:"СБП, CryptoBot",extSub:"Откроется сайт оплаты, сумма уже подставлена",pay:"Оплатить",ok:"Готово",low:"Недостаточно средств. Пополните баланс.",bought:"Куплено",enterUser:"Введите username",theme:"Тема",from:"от",id:"Ваш ID",credit:"Баланс пополнен"},
+en:{tagline:"Telegram, subscriptions, gift cards",tag2:"Delivered right after payment",stock:"In stock",pcs:"pcs",price:"Price",guar:"3-day warranty",miss:"Missing",missTxt:"Not enough funds. Top up your balance and come back to the purchase.",c_tg:"Telegram",c_subs:"Subscriptions",c_cards:"Cards",catalog:"Catalog",purchases:"Purchases",profile:"Profile",balance:"Balance",topup:"Top up",items:"Items",activate:"Wallet activation",activateSub:"Enter the recipient @username",username:"username",buyFor:"Buy for",noBuy:"No purchases yet",noBuySub:"Pick an item in the catalog",howMuch:"Amount to credit",credited:"Credited to balance",fee:"Fee",noFee:"no fee",toPay:"To pay",method:"Payment method",stars:"Telegram Stars",starsSub:"Pay with Stars inside Telegram",ext:"Card, CryptoBot",extSub:"Opens the payment site, amount is prefilled",pay:"Pay",ok:"Done",low:"Not enough funds. Top up your balance.",bought:"Purchased",enterUser:"Enter a username",theme:"Theme",from:"from",id:"Your ID",credit:"Balance topped up"}};
+var CAT=[{id:"prem",e:"⭐",ru:"Telegram Premium",en:"Telegram Premium",sub:{ru:"3, 6 или 12 месяцев",en:"3, 6 or 12 months"},rub:1293},
+{id:"vpn",e:"🛡️",ru:"VPN-подписка",en:"VPN subscription",sub:{ru:"30 дней",en:"30 days"},rub:249},
+{id:"gift",e:"🎁",ru:"Подарочная карта",en:"Gift card",sub:{ru:"Цифровой код",en:"Digital code"},rub:590},
+{id:"music",e:"🎧",ru:"Музыкальная подписка",en:"Music subscription",sub:{ru:"1 месяц",en:"1 month"},rub:199},
+{id:"wallet",e:"💎",ru:"Активация кошелька",en:"Wallet activation",sub:{ru:"0,1 GRAM",en:"0.1 GRAM"},rub:35,act:1}];
+CAT=[{id:"prem",cat:"tg",e:"⭐",ru:"Telegram Premium",en:"Telegram Premium",sub:{ru:"3, 6 или 12 месяцев",en:"3, 6 or 12 months"},rub:1293,stock:999},
+{id:"st100",cat:"tg",e:"🌟",ru:"100 Звёзд",en:"100 Stars",sub:{ru:"Telegram Stars",en:"Telegram Stars"},rub:149,stock:999},
+{id:"st500",cat:"tg",e:"🌟",ru:"500 Звёзд",en:"500 Stars",sub:{ru:"Telegram Stars",en:"Telegram Stars"},rub:719,stock:999},
+{id:"gift",cat:"tg",e:"🧸",ru:"Подарок Telegram",en:"Telegram gift",sub:{ru:"Мишка, сердце, роза",en:"Bear, heart, rose"},rub:95,stock:240},
+{id:"nft",cat:"tg",e:"🔖",ru:"NFT-юзернейм",en:"NFT username",sub:{ru:"Короткие @username",en:"Short @usernames"},rub:2500,stock:12},
+{id:"gpt",cat:"subs",e:"🤖",ru:"ChatGPT Plus",en:"ChatGPT Plus",sub:{ru:"1 месяц",en:"1 month"},rub:1990,stock:35},
+{id:"yt",cat:"subs",e:"▶️",ru:"YouTube Premium",en:"YouTube Premium",sub:{ru:"1 месяц",en:"1 month"},rub:349,stock:60},
+{id:"nf",cat:"subs",e:"🎬",ru:"Netflix",en:"Netflix",sub:{ru:"1 месяц",en:"1 month"},rub:599,stock:48},
+{id:"sp",cat:"subs",e:"🎧",ru:"Spotify Premium",en:"Spotify Premium",sub:{ru:"1 месяц",en:"1 month"},rub:299,stock:80},
+{id:"stus",cat:"cards",e:"🇺🇸",ru:"Steam США",en:"Steam USA",sub:{ru:"$10",en:"$10"},rub:990,stock:76},
+{id:"astr",cat:"cards",e:"🇹🇷",ru:"App Store Турция",en:"App Store Turkey",sub:{ru:"500 TRY",en:"500 TRY"},rub:1150,stock:103},
+{id:"psn",cat:"cards",e:"🇵🇱",ru:"PlayStation Польша",en:"PlayStation Poland",sub:{ru:"100 PLN",en:"100 PLN"},rub:2100,stock:40},
+{id:"gpde",cat:"cards",e:"🇩🇪",ru:"Google Play Германия",en:"Google Play Germany",sub:{ru:"25 EUR",en:"25 EUR"},rub:2650,stock:28},
+{id:"stkz",cat:"cards",e:"🇰🇿",ru:"Steam Казахстан",en:"Steam Kazakhstan",sub:{ru:"5000 KZT",en:"5000 KZT"},rub:850,stock:92}];
+var tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}
+var S={cat:"tg",qty:1,wr:0,pid:"",lang:"ru",cur:"rub",tab:"catalog",bal:0,buys:[],amt:1000,method:"stars"};
+try{var sl=localStorage.getItem("gs_lang");if(sl)S.lang=sl;else if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code!=="ru")S.lang="en"}catch(e){}
+function t(k){return T[S.lang][k]}
+function money(r){return S.cur==="rub"?Math.round(r).toLocaleString("ru-RU")+" ₽":"$"+(r/RATE).toFixed(2)}
+function $(i){return document.getElementById(i)}
+function toast(m){var o=$("toast");o.textContent=m;o.className="toast glass on";setTimeout(function(){o.className="toast glass"},2400)}
+
+function render(){
+ document.documentElement.lang=S.lang;
+ $("ttl").textContent=t(S.tab);
+ [].forEach.call($("lang").children,function(b){b.className=b.dataset.l===S.lang?"on":""});
+ [].forEach.call($("cur").children,function(b){b.className=b.dataset.c===S.cur?"on":""});
+ var ORD=["catalog","purchases","profile"];
+ [].forEach.call($("nav").querySelectorAll("button"),function(b){b.className=b.dataset.t===S.tab?"on":"";b.querySelector("em").textContent=t(b.dataset.t)});
+ $("pill").style.transform="translateX("+ORD.indexOf(S.tab)*100+"%)";
+ var h="";
+ if(S.tab==="catalog"){
+  h+='<div class="hero glass"><small>'+t("tagline")+'</small><div class="big">SherlokBot</div><small>'+t("tag2")+'</small></div>';
+  h+='<div class="chips" style="margin-top:14px">'+["tg","subs","cards"].map(function(k){return '<button data-k="'+k+'" class="'+(S.cat===k?"on":"")+'">'+t("c_"+k)+'</button>'}).join("")+'</div>';
+  h+='<div class="list glass">'+CAT.filter(function(c){return c.cat===S.cat}).map(function(c){return '<div class="row" data-b="'+c.id+'"><div class="ic">'+c.e+'</div><div class="grow"><b>'+c[S.lang]+'</b><span>'+c.sub[S.lang]+'</span></div><div class="pr">'+t("from")+' '+money(c.rub)+'</div></div>'}).join("")+'</div>';
+ }
+ if(S.tab==="purchases"){
+  h+=S.buys.length?'<div class="list glass">'+S.buys.map(function(b){return '<div class="row"><div class="ic">'+b.e+'</div><div class="grow"><b>'+b[S.lang]+'</b><span>'+b.when+(b.user?' · @'+b.user:'')+'</span></div><div class="pr">'+money(b.rub)+'</div></div>'}).join("")+'</div>':'<div class="empty glass" style="border-radius:24px;margin-top:14px"><b style="font-size:18px;color:var(--tx)">'+t("noBuy")+'</b><br>'+t("noBuySub")+'</div>';
+ }
+ if(S.tab==="profile"){
+  var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+  h+='<div class="hero glass"><small>'+t("balance")+'</small><div class="big">'+money(S.bal)+'</div><small>'+t("id")+': '+(u?u.id:"—")+'</small></div><button class="btn" id="tu">'+t("topup")+'</button>';
+  h+='<div class="list glass"><div class="row" id="th"><div class="ic">🌗</div><div class="grow"><b>'+t("theme")+'</b></div></div></div>';
+ }
+ var m=$("main");m.innerHTML=h;m.style.animation="none";void m.offsetWidth;m.style.animation=S.dir?(S.dir>0?"inr":"inl")+" .3s ease":"";S.dir=0;
+}
+
+function openSheet(html){$("panel").innerHTML=html;$("sheet").classList.add("open")}
+function closeSheet(){$("sheet").classList.remove("open")}
+
+function topup(){
+ var rub=S.amt;
+ var stars=Math.ceil(rub*1.198);
+ var chips=[100,300,500,1000].map(function(v){return '<button data-a="'+v+'">'+money(v)+'</button>'}).join("");
+ openSheet('<div class="amt glass"><small style="color:var(--mut)">'+t("howMuch")+'</small><input class="v" id="av" inputmode="numeric" value="'+rub+'"><small style="color:var(--mut)">≈ $'+(rub/RATE).toFixed(2)+'</small></div>'+
+ '<div class="chips">'+chips+'</div>'+
+ '<div class="list glass"><div class="kv"><span>'+t("credited")+'</span><b>'+rub.toLocaleString("ru-RU")+' ₽</b></div><div class="kv"><span>'+t("fee")+'</span><b>'+t("noFee")+'</b></div><div class="kv"><span>'+t("toPay")+'</span><b>'+(S.method==="stars"?stars+' ⭐':money(rub))+'</b></div></div>'+
+ '<div style="margin:14px 4px 0;color:var(--mut);font-size:14px">'+t("method")+'</div>'+
+ '<div class="pay glass"><div class="row '+(S.method==="stars"?"sel":"")+'" data-m="stars"><div class="ic">⭐</div><div class="grow"><b>'+t("stars")+'</b><span>'+t("starsSub")+'</span></div><div class="chk">✓</div></div>'+
+ '<div class="row '+(S.method==="ext"?"sel":"")+'" data-m="ext" style="border-top:1px solid var(--edge)"><div class="ic">💳</div><div class="grow"><b>'+t("ext")+'</b><span>'+t("extSub")+'</span></div><div class="chk">✓</div></div></div>'+
+ '<button class="btn" id="pay">'+t("pay")+' '+(S.method==="stars"?stars+' ⭐':money(rub))+'</button>');
+}
+
+function buy(id){
+ var c=CAT.filter(function(x){return x.id===id})[0];
+ var extra=c.act?'<input class="glass" id="un" placeholder="@ '+t("username")+'" autocapitalize="none">':'';
+ openSheet('<div style="text-align:center"><div class="ic" style="margin:6px auto;width:64px;height:64px;font-size:30px">'+c.e+'</div><b style="font-size:20px">'+c[S.lang]+'</b><br><span style="color:var(--mut)">'+c.sub[S.lang]+'</span></div>'+extra+'<button class="btn" id="bn" data-id="'+id+'">'+t("buyFor")+' '+money(c.rub)+'</button>');
+}
+
+document.addEventListener("click",function(e){
+ var x=e.target.closest("[data-l],[data-c],[data-t],[data-b],[data-a],[data-m],[data-k],#qm,#qp,#wt,#pb,#mu,#tu,#th,#pay,#bn,#sheet");if(!x)return;
+ if(x.dataset.k){S.cat=x.dataset.k;render();return}
+ if(x.id==="qm"){S.qty=Math.max(1,S.qty-1);prod();return}
+ if(x.id==="qp"){S.qty=Math.min(cur_().stock,S.qty+1);prod();return}
+ if(x.id==="wt"){S.wr=S.wr?0:1;prod();return}
+ if(x.id==="mu"){music();return}
+ if(x.id==="pb"){var c0=cur_(),tt=(c0.rub+(S.wr?Math.round(c0.rub*.16):0))*S.qty;if(S.bal<tt){S.amt=Math.max(100,Math.ceil((tt-S.bal)/10)*10);topup();return}S.bal-=tt;S.buys.unshift({e:c0.e,ru:c0.ru,en:c0.en,rub:tt,user:"",when:new Date().toLocaleDateString(S.lang==="ru"?"ru-RU":"en-US")});closeSheet();S.tab="purchases";render();toast(t("bought"));return}
+ if(x.id==="sheet"){if(e.target===x)closeSheet();return}
+ if(x.dataset.l){S.lang=x.dataset.l;try{localStorage.setItem("gs_lang",S.lang)}catch(_){}render();return}
+ if(x.dataset.c){S.cur=x.dataset.c;render();return}
+ if(x.dataset.t){S.tab=x.dataset.t;render();return}
+ if(x.dataset.b){S.pid=x.dataset.b;S.qty=1;S.wr=0;prod();return}
+ if(x.dataset.a){S.amt=+x.dataset.a;topup();return}
+ if(x.dataset.m){S.amt=+($("av").value)||S.amt;S.method=x.dataset.m;topup();return}
+ if(x.id==="tu"){topup();return}
+ if(x.id==="th"){var r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light";return}
+ if(x.id==="pay"){S.amt=+($("av").value)||S.amt;S.bal+=S.amt;closeSheet();render();toast(t("credit"));return}
+ if(x.id==="bn"){var c=CAT.filter(function(z){return z.id===x.dataset.id})[0],un=$("un");
+  if(c.act&&(!un.value.trim()||un.value.trim()==="@")){toast(t("enterUser"));return}
+  if(S.bal<c.rub){closeSheet();toast(t("low"));return}
+  S.bal-=c.rub;S.buys.unshift({e:c.e,ru:c.ru,en:c.en,rub:c.rub,user:un?un.value.replace("@","").trim():"",when:new Date().toLocaleDateString(S.lang==="ru"?"ru-RU":"en-US")});
+  closeSheet();S.tab="purchases";render();toast(t("bought"));}
+});
+document.addEventListener("input",function(e){if(e.target.id==="av"){var v=e.target.value.replace(/\D/g,"");e.target.value=v}});
+var ORD=["catalog","purchases","profile"],nv=$("nav"),drag=0,sx=0,sy=0;
+function go(i){if(i<0||i>2||ORD[i]===S.tab)return;S.dir=i>ORD.indexOf(S.tab)?1:-1;S.tab=ORD[i];render();$("main").scrollTop=0}
+function idxAt(x){var r=nv.getBoundingClientRect();return Math.max(0,Math.min(2,Math.floor((x-r.left)/r.width*3)))}
+nv.addEventListener("pointerdown",function(e){drag=1;go(idxAt(e.clientX))});
+nv.addEventListener("pointermove",function(e){if(drag)go(idxAt(e.clientX))});
+addEventListener("pointerup",function(){drag=0});addEventListener("pointercancel",function(){drag=0});
+var mm=$("main");
+mm.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+mm.addEventListener("touchend",function(e){var p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(ORD.indexOf(S.tab)+(dx<0?1:-1))},{passive:true});
+render();
+function cur_(){return CAT.filter(function(z){return z.id===S.pid})[0]}
+function prod(){var c=cur_(),w=Math.round(c.rub*.16),tot=(c.rub+(S.wr?w:0))*S.qty,miss=Math.max(0,tot-S.bal);
+ openSheet('<div style="text-align:center"><div class="ic" style="margin:6px auto;width:64px;height:64px;font-size:34px">'+c.e+'</div><b style="font-size:24px">'+c[S.lang]+'</b><br><span style="color:var(--mut)">'+c.sub[S.lang]+'</span></div>'+
+ '<div class="list glass"><div class="kv"><span>'+t("stock")+'</span><b>'+c.stock+' '+t("pcs")+'</b></div><div class="kv"><span>'+t("price")+'</span><b>'+money(c.rub)+'</b></div><div class="kv"><span>'+t("guar")+'</span><b id="wt" style="cursor:pointer">'+(S.wr?"✅":"⬜")+' +'+money(w)+'</b></div><div class="kv"><span>'+t("balance")+'</span><b>'+money(S.bal)+'</b></div>'+(miss?'<div class="kv"><span>'+t("miss")+'</span><b>'+money(miss)+'</b></div>':'')+'</div>'+
+ (miss?'<div class="list glass" style="padding:14px;text-align:center;color:var(--mut)">'+t("missTxt")+'</div>':'')+
+ '<div style="display:flex;gap:10px;margin-top:14px"><div class="glass" style="border-radius:999px;display:flex;align-items:center;gap:16px;padding:0 20px;font-weight:700"><span id="qm" style="cursor:pointer;font-size:24px">−</span>'+S.qty+'<span id="qp" style="cursor:pointer;font-size:24px">+</span></div><button class="btn" id="pb" style="margin:0;flex:1">'+(miss?t("topup")+' '+money(miss):t("buyFor")+' '+money(tot))+'</button></div>')}
+var AC,MG,mon=0;
+function music(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;MG.connect(AC.destination);
+ var ch=[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]],i=0;
+ var pad=function(){var n=AC.currentTime;ch[i%4].forEach(function(f,k){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;o.detune.value=(k-1)*5;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.16,n+2);g.gain.linearRampToValueAtTime(0,n+6);o.connect(g);g.connect(MG);o.start(n);o.stop(n+6.2)});i++};
+ pad();setInterval(pad,4000)}
+ mon=!mon;if(AC.resume)AC.resume();MG.gain.linearRampToValueAtTime(mon?.55:0,AC.currentTime+1.2);
+ document.querySelector("#mu button").style.opacity=mon?1:.5}
+addEventListener("pointerdown",function f(e){if(e.target.closest&&e.target.closest("#mu"))return;removeEventListener("pointerdown",f);if(!AC)music()});
+setTimeout(function(){document.body.classList.add("boot");$("intro").classList.add("off");setTimeout(function(){document.body.classList.remove("boot")},1600)},2000);
+</script>
+</body>
+</html>
