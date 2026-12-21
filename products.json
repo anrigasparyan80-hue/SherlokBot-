@@ -1,0 +1,220 @@
+{
+ "settings": {
+  "support": "depssed",
+  "reviews": "",
+  "appLink": "https://t.me/Sherlokbuy_Bot/shop",
+  "promos": {
+   "SHERLOK10": 10
+  }
+ },
+ "items": [
+  {
+   "id": "prem",
+   "cat": "tg",
+   "e": "👑",
+   "ru": "Telegram Premium",
+   "en": "Telegram Premium",
+   "sub": {
+    "ru": "3, 6 или 12 месяцев",
+    "en": "3, 6 or 12 months"
+   },
+   "rub": 1293,
+   "status": "in"
+  },
+  {
+   "id": "stars",
+   "cat": "tg",
+   "e": "✨",
+   "ru": "Telegram Stars",
+   "en": "Telegram Stars",
+   "sub": {
+    "ru": "100 ⭐ и больше",
+    "en": "100 ⭐ and up"
+   },
+   "rub": 149,
+   "status": "in"
+  },
+  {
+   "id": "gift",
+   "cat": "tg",
+   "e": "🎀",
+   "ru": "Подарки Telegram",
+   "en": "Telegram gifts",
+   "sub": {
+    "ru": "Мишка, сердце, роза",
+    "en": "Bear, heart, rose"
+   },
+   "rub": 95,
+   "status": "in"
+  },
+  {
+   "id": "rbx",
+   "cat": "games",
+   "e": "🧱",
+   "ru": "Roblox Robux",
+   "en": "Roblox Robux",
+   "sub": {
+    "ru": "400 Robux",
+    "en": "400 Robux"
+   },
+   "rub": 499,
+   "status": "in"
+  },
+  {
+   "id": "uc",
+   "cat": "games",
+   "e": "🪖",
+   "ru": "PUBG Mobile UC",
+   "en": "PUBG Mobile UC",
+   "sub": {
+    "ru": "60 UC и больше",
+    "en": "60 UC and up"
+   },
+   "rub": 89,
+   "status": "in"
+  },
+  {
+   "id": "vb",
+   "cat": "games",
+   "e": "🛸",
+   "ru": "Fortnite V-Bucks",
+   "en": "Fortnite V-Bucks",
+   "sub": {
+    "ru": "1000 V-Bucks",
+    "en": "1000 V-Bucks"
+   },
+   "rub": 890,
+   "status": "in"
+  },
+  {
+   "id": "sp",
+   "cat": "subs",
+   "e": "🎶",
+   "ru": "Spotify Premium",
+   "en": "Spotify Premium",
+   "sub": {
+    "ru": "1 месяц",
+    "en": "1 month"
+   },
+   "rub": 299,
+   "status": "in"
+  },
+  {
+   "id": "yt",
+   "cat": "subs",
+   "e": "📺",
+   "ru": "YouTube Premium",
+   "en": "YouTube Premium",
+   "sub": {
+    "ru": "1 месяц",
+    "en": "1 month"
+   },
+   "rub": 349,
+   "status": "in"
+  },
+  {
+   "id": "nf",
+   "cat": "subs",
+   "e": "🍿",
+   "ru": "Netflix",
+   "en": "Netflix",
+   "sub": {
+    "ru": "1 месяц",
+    "en": "1 month"
+   },
+   "rub": 599,
+   "status": "in"
+  },
+  {
+   "id": "gpt",
+   "cat": "subs",
+   "e": "🧠",
+   "ru": "ChatGPT Plus",
+   "en": "ChatGPT Plus",
+   "sub": {
+    "ru": "1 месяц",
+    "en": "1 month"
+   },
+   "rub": 1990,
+   "status": "in"
+  },
+  {
+   "id": "nit",
+   "cat": "subs",
+   "e": "💬",
+   "ru": "Discord Nitro",
+   "en": "Discord Nitro",
+   "sub": {
+    "ru": "1 месяц",
+    "en": "1 month"
+   },
+   "rub": 799,
+   "status": "in"
+  },
+  {
+   "id": "ap",
+   "cat": "cards",
+   "e": "🇺🇸",
+   "ru": "Apple Gift Card США",
+   "en": "Apple Gift Card USA",
+   "sub": {
+    "ru": "$25",
+    "en": "$25"
+   },
+   "rub": 2300,
+   "status": "in"
+  },
+  {
+   "id": "tr",
+   "cat": "cards",
+   "e": "🇹🇷",
+   "ru": "App Store Турция",
+   "en": "App Store Turkey",
+   "sub": {
+    "ru": "500 TRY",
+    "en": "500 TRY"
+   },
+   "rub": 1150,
+   "status": "in"
+  },
+  {
+   "id": "pl",
+   "cat": "cards",
+   "e": "🇵🇱",
+   "ru": "PlayStation Польша",
+   "en": "PlayStation Poland",
+   "sub": {
+    "ru": "100 PLN",
+    "en": "100 PLN"
+   },
+   "rub": 2100,
+   "status": "in"
+  },
+  {
+   "id": "de",
+   "cat": "cards",
+   "e": "🇩🇪",
+   "ru": "Google Play Германия",
+   "en": "Google Play Germany",
+   "sub": {
+    "ru": "25 EUR",
+    "en": "25 EUR"
+   },
+   "rub": 2650,
+   "status": "in"
+  },
+  {
+   "id": "kz",
+   "cat": "cards",
+   "e": "🇰🇿",
+   "ru": "Steam Казахстан",
+   "en": "Steam Kazakhstan",
+   "sub": {
+    "ru": "5000 KZT",
+    "en": "5000 KZT"
+   },
+   "rub": 850,
+   "status": "in"
+  }
+ ]
+}
